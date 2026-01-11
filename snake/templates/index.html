@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Snake Game - DO Sandbox</title>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: #1a1a2e; font-family: Arial; }
+        canvas { border: 2px solid #0080ff; }
+        .info { color: white; text-align: center; margin-bottom: 10px; }
+        .score { font-size: 24px; color: #0080ff; }
+        .container { text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="info">
+            <h1 style="color: #0080ff;">Snake Game</h1>
+            <p>Running on DigitalOcean App Sandbox</p>
+            <p class="score">Score: <span id="score">0</span></p>
+        </div>
+        <canvas id="game" width="400" height="400"></canvas>
+        <p style="color: #888; margin-top: 10px;">Use arrow keys to move</p>
+    </div>
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        const grid = 20;
+        let snake = [{x: 200, y: 200}];
+        let food = {x: 100, y: 100};
+        let dx = grid, dy = 0;
+        let score = 0;
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "ArrowUp" && dy !== grid) { dx = 0; dy = -grid; }
+            if (e.key === "ArrowDown" && dy !== -grid) { dx = 0; dy = grid; }
+            if (e.key === "ArrowLeft" && dx !== grid) { dx = -grid; dy = 0; }
+            if (e.key === "ArrowRight" && dx !== -grid) { dx = grid; dy = 0; }
+        });
+
+        function gameLoop() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            if (head.x < 0) head.x = canvas.width - grid;
+            if (head.x >= canvas.width) head.x = 0;
+            if (head.y < 0) head.y = canvas.height - grid;
+            if (head.y >= canvas.height) head.y = 0;
+
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                document.getElementById("score").textContent = score;
+                food = {x: Math.floor(Math.random() * 20) * grid, y: Math.floor(Math.random() * 20) * grid};
+            } else {
+                snake.pop();
+            }
+
+            ctx.fillStyle = "#1a1a2e";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0080ff";
+            ctx.fillRect(food.x, food.y, grid-2, grid-2);
+            ctx.fillStyle = "#00ff88";
+            snake.forEach(s => ctx.fillRect(s.x, s.y, grid-2, grid-2));
+        }
+        setInterval(gameLoop, 100);
+    </script>
+</body>
+</html>

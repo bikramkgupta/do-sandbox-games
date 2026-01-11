@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Match - DO Sandbox</title>
+    <style>
+        body { margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #1a1a2e; font-family: Arial; }
+        .container { text-align: center; }
+        h1 { color: #0080ff; }
+        p { color: white; }
+        .board { display: grid; grid-template-columns: repeat(4, 80px); gap: 10px; margin: 20px auto; }
+        .card { width: 80px; height: 80px; background: #2a2a4e; border: 2px solid #0080ff; border-radius: 8px; font-size: 36px; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.3s; }
+        .card:hover { background: #3a3a5e; }
+        .card.flipped { background: #3a3a5e; }
+        .card.matched { background: #00ff88; border-color: #00ff88; opacity: 0.7; }
+        .stats { color: #0080ff; margin: 10px; font-size: 18px; }
+        button { padding: 10px 20px; background: #0080ff; color: white; border: none; cursor: pointer; margin-top: 10px; border-radius: 4px; }
+        button:hover { background: #0066cc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Memory Match</h1>
+        <p>Running on DigitalOcean App Sandbox</p>
+        <div class="stats">Moves: <span id="moves">0</span> | Matches: <span id="matches">0</span>/8</div>
+        <div class="board" id="board"></div>
+        <button onclick="resetGame()">New Game</button>
+    </div>
+    <script>
+        const emojis = ["🎮","🎲","🎯","🎪","🎨","🎭","🎢","🎡"];
+        let cards = [...emojis, ...emojis];
+        let flipped = [];
+        let matched = [];
+        let moves = 0;
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function render() {
+            const board = document.getElementById("board");
+            board.innerHTML = cards.map((emoji, i) => {
+                const isFlipped = flipped.includes(i) || matched.includes(i);
+                const isMatched = matched.includes(i);
+                return `<div class="card ${isFlipped ? 'flipped' : ''} ${isMatched ? 'matched' : ''}" onclick="flip(${i})">${isFlipped ? emoji : ''}</div>`;
+            }).join("");
+            document.getElementById("moves").textContent = moves;
+            document.getElementById("matches").textContent = matched.length / 2;
+        }
+
+        function flip(i) {
+            if (flipped.length === 2 || flipped.includes(i) || matched.includes(i)) return;
+            flipped.push(i);
+            render();
+            if (flipped.length === 2) {
+                moves++;
+                const [a, b] = flipped;
+                if (cards[a] === cards[b]) {
+                    matched.push(a, b);
+                    flipped = [];
+                    render();
+                    if (matched.length === cards.length) {
+                        setTimeout(() => alert(`You won in ${moves} moves!`), 100);
+                    }
+                } else {
+                    setTimeout(() => { flipped = []; render(); }, 1000);
+                }
+            }
+        }
+
+        function resetGame() {
+            cards = shuffle([...emojis, ...emojis]);
+            flipped = [];
+            matched = [];
+            moves = 0;
+            render();
+        }
+
+        resetGame();
+    </script>
+</body>
+</html>
